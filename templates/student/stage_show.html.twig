@@ -1,0 +1,358 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ stage.titre }}{% endblock %}
+
+{% block body %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_student_stages') }}">Stages</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ stage.titre }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h3 class="mb-1">{{ stage.titre }}</h3>
+                        <div class="text-muted">
+                            <i class="fas fa-building me-1"></i>{{ stage.departement.nom }}
+                        </div>
+                    </div>
+                    <span class="badge bg-primary">{{ stage.type }}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge bg-info"><i class="fas fa-clock me-1"></i>{{ stage.duree }} semaines</span>
+                    <span class="badge bg-secondary">Statut: {{ stage.statut }}</span>
+                </div>
+
+                {% if stage.encadrant %}
+                    <div class="alert alert-info">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <strong><i class="fas fa-user me-1"></i>Encadrant :</strong> {{ stage.encadrant.nom }}
+                            </div>
+                            <div class="text-muted">
+                                {{ stage.encadrant.specialite }}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <h5 class="mt-4"><i class="fas fa-info-circle me-2"></i>Description détaillée</h5>
+                <div class="border rounded p-4 bg-light stage-description">
+                    {{ stage.description|nl2br|raw }}
+                </div>
+                <style>
+                    .stage-description {
+                        line-height: 1.8;
+                        font-size: 0.95rem;
+                    }
+                    .stage-description strong {
+                        color: #0d6efd;
+                        font-weight: 600;
+                        display: block;
+                        margin-top: 1.5rem;
+                        margin-bottom: 0.5rem;
+                        font-size: 1.05rem;
+                    }
+                    .stage-description strong:first-child {
+                        margin-top: 0;
+                    }
+                    .stage-description ul {
+                        margin-left: 1.5rem;
+                        margin-top: 0.5rem;
+                        margin-bottom: 1rem;
+                    }
+                    .stage-description li {
+                        margin-bottom: 0.5rem;
+                    }
+                </style>
+
+                {% if stage.documents|length > 0 %}
+                    <h5 class="mt-4">Documents</h5>
+                    <div class="list-group">
+                        {% for doc in stage.documents %}
+                            <a class="list-group-item list-group-item-action" href="#" onclick="return false;">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <i class="fas fa-file-alt me-2"></i>{{ doc.nomFichier }}
+                                        <span class="badge bg-light text-dark ms-2">{{ doc.type }}</span>
+                                    </div>
+                                    <small class="text-muted">{{ doc.dateUpload|date('d/m/Y') }}</small>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a class="btn btn-outline-secondary" href="{{ path('app_student_stages') }}">
+                    <i class="fas fa-arrow-left me-2"></i>Retour
+                </a>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4 border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-file-upload me-2"></i>Postuler à ce stage
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" action="{{ path('app_student_stage_apply', {'id': stage.id}) }}" enctype="multipart/form-data" onsubmit="return confirm('Êtes-vous sûr de vouloir postuler à ce stage ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('apply' ~ stage.id) }}">
+                    
+                    <div class="alert alert-info mb-4 d-flex align-items-center">
+                        <div class="flex-shrink-0 me-3">
+                            <i class="fas fa-info-circle fa-2x"></i>
+                        </div>
+                        <div>
+                            <strong>Information importante :</strong> Veuillez télécharger votre CV et votre lettre de motivation pour compléter votre candidature. Les deux documents sont obligatoires.
+                        </div>
+                    </div>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="file-upload-card cv-upload">
+                                <label for="cv" class="file-upload-label">
+                                    <div class="file-upload-content">
+                                        <div class="file-upload-icon">
+                                            <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                                        </div>
+                                        <h6 class="mb-2">Télécharger votre CV</h6>
+                                        <p class="text-muted small mb-3">Glissez-déposez votre fichier ou cliquez pour sélectionner</p>
+                                        <div class="file-info" id="cv-info">
+                                            <span class="badge bg-light text-dark">
+                                                <i class="fas fa-file me-1"></i>Aucun fichier sélectionné
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <input type="file" class="file-input" id="cv" name="cv" accept=".pdf,.doc,.docx" required onchange="updateFileInfo(this, 'cv-info')">
+                                </label>
+                                <div class="file-upload-footer">
+                                    <small class="text-muted">
+                                        <i class="fas fa-check-circle me-1 text-success"></i>Formats acceptés: PDF, DOC, DOCX
+                                    </small>
+                                    <small class="text-muted d-block mt-1">
+                                        <i class="fas fa-info-circle me-1"></i>Taille maximale: 5MB
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="file-upload-card lettre-upload">
+                                <label for="lettre_motivation" class="file-upload-label">
+                                    <div class="file-upload-content">
+                                        <div class="file-upload-icon">
+                                            <i class="fas fa-file-alt fa-3x text-info mb-3"></i>
+                                        </div>
+                                        <h6 class="mb-2">Télécharger votre lettre de motivation</h6>
+                                        <p class="text-muted small mb-3">Glissez-déposez votre fichier ou cliquez pour sélectionner</p>
+                                        <div class="file-info" id="lettre-info">
+                                            <span class="badge bg-light text-dark">
+                                                <i class="fas fa-file me-1"></i>Aucun fichier sélectionné
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <input type="file" class="file-input" id="lettre_motivation" name="lettre_motivation" accept=".pdf,.doc,.docx" required onchange="updateFileInfo(this, 'lettre-info')">
+                                </label>
+                                <div class="file-upload-footer">
+                                    <small class="text-muted">
+                                        <i class="fas fa-check-circle me-1 text-success"></i>Formats acceptés: PDF, DOC, DOCX
+                                    </small>
+                                    <small class="text-muted d-block mt-1">
+                                        <i class="fas fa-info-circle me-1"></i>Taille maximale: 5MB
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted">
+                                    <i class="fas fa-shield-alt me-1 text-success"></i>Vos documents sont sécurisés et confidentiels
+                                </small>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="fas fa-paper-plane me-2"></i>Soumettre ma candidature
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <style>
+            .file-upload-card {
+                border: 2px dashed #dee2e6;
+                border-radius: 12px;
+                background: #f8f9fa;
+                transition: all 0.3s ease;
+                overflow: hidden;
+            }
+            
+            .file-upload-card:hover {
+                border-color: #0d6efd;
+                background: #f0f7ff;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15);
+            }
+            
+            .cv-upload:hover {
+                border-color: #dc3545;
+                background: #fff5f5;
+            }
+            
+            .lettre-upload:hover {
+                border-color: #0dcaf0;
+                background: #f0fcff;
+            }
+            
+            .file-upload-label {
+                display: block;
+                cursor: pointer;
+                padding: 2rem;
+                text-align: center;
+                margin: 0;
+            }
+            
+            .file-upload-content {
+                position: relative;
+            }
+            
+            .file-upload-icon {
+                margin-bottom: 1rem;
+            }
+            
+            .file-input {
+                position: absolute;
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+            
+            .file-info {
+                margin-top: 1rem;
+                min-height: 30px;
+            }
+            
+            .file-upload-footer {
+                padding: 1rem;
+                background: white;
+                border-top: 1px solid #dee2e6;
+                text-align: center;
+            }
+            
+            .file-upload-card.has-file {
+                border-color: #28a745;
+                background: #f0fff4;
+            }
+            
+            .file-upload-card.has-file .file-upload-icon i {
+                color: #28a745 !important;
+            }
+        </style>
+
+        <script>
+            function updateFileInfo(input, infoId) {
+                const infoDiv = document.getElementById(infoId);
+                const fileCard = input.closest('.file-upload-card');
+                
+                if (input.files && input.files[0]) {
+                    const file = input.files[0];
+                    const fileName = file.name;
+                    const fileSize = (file.size / (1024 * 1024)).toFixed(2);
+                    const fileExtension = fileName.split('.').pop().toUpperCase();
+                    
+                    let iconClass = 'fas fa-file';
+                    if (fileExtension === 'PDF') {
+                        iconClass = 'fas fa-file-pdf text-danger';
+                    } else if (['DOC', 'DOCX'].includes(fileExtension)) {
+                        iconClass = 'fas fa-file-word text-primary';
+                    }
+                    
+                    infoDiv.innerHTML = `
+                        <span class="badge bg-success">
+                            <i class="${iconClass} me-1"></i>${fileName}
+                        </span>
+                        <small class="d-block text-muted mt-1">
+                            <i class="fas fa-weight me-1"></i>${fileSize} MB
+                        </small>
+                    `;
+                    
+                    fileCard.classList.add('has-file');
+                } else {
+                    infoDiv.innerHTML = `
+                        <span class="badge bg-light text-dark">
+                            <i class="fas fa-file me-1"></i>Aucun fichier sélectionné
+                        </span>
+                    `;
+                    fileCard.classList.remove('has-file');
+                }
+            }
+            
+            // Drag and drop functionality
+            document.querySelectorAll('.file-upload-card').forEach(card => {
+                const input = card.querySelector('.file-input');
+                
+                ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                    card.addEventListener(eventName, preventDefaults, false);
+                });
+                
+                function preventDefaults(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                
+                ['dragenter', 'dragover'].forEach(eventName => {
+                    card.addEventListener(eventName, () => {
+                        card.style.borderColor = '#0d6efd';
+                        card.style.background = '#f0f7ff';
+                    }, false);
+                });
+                
+                ['dragleave', 'drop'].forEach(eventName => {
+                    card.addEventListener(eventName, () => {
+                        card.style.borderColor = '';
+                        card.style.background = '';
+                    }, false);
+                });
+                
+                card.addEventListener('drop', (e) => {
+                    const dt = e.dataTransfer;
+                    const files = dt.files;
+                    
+                    if (files.length > 0) {
+                        input.files = files;
+                        updateFileInfo(input, input.id === 'cv' ? 'cv-info' : 'lettre-info');
+                    }
+                }, false);
+            });
+        </script>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">Département</h5>
+            </div>
+            <div class="card-body">
+                <h6>{{ stage.departement.nom }}</h6>
+                <p class="text-muted mb-0">{{ stage.departement.description }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

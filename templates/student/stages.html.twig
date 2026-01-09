@@ -1,0 +1,124 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rechercher des Stages{% endblock %}
+
+{% block body %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="fas fa-search me-2"></i>Rechercher des Stages
+        </h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-filter me-2"></i>Filtres de recherche
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="get" action="{{ path('app_student_stages') }}">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="search" class="form-label">Recherche par mots-clés</label>
+                            <input type="text" class="form-control" id="search" name="search" 
+                                   value="{{ filters.search }}" placeholder="Titre, description...">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="departement" class="form-label">Département</label>
+                            <select class="form-select" id="departement" name="departement">
+                                <option value="">Tous les départements</option>
+                                {% for dept in departements %}
+                                    <option value="{{ dept }}" {% if filters.departement == dept %}selected{% endif %}>
+                                        {{ dept }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="type" class="form-label">Type de stage</label>
+                            <select class="form-select" id="type" name="type">
+                                <option value="">Tous les types</option>
+                                <option value="Stage d'été" {% if filters.type == 'Stage d\'été' %}selected{% endif %}>Stage d'été</option>
+                                <option value="Stage de fin d'études" {% if filters.type == 'Stage de fin d\'études' %}selected{% endif %}>Stage de fin d'études</option>
+                                <option value="Stage professionnel" {% if filters.type == 'Stage professionnel' %}selected{% endif %}>Stage professionnel</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 mb-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search me-2"></i>Rechercher
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        {% if stages|length > 0 %}
+            <div class="row">
+                {% for stage in stages %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <h5 class="card-title">{{ stage.titre }}</h5>
+                                    <span class="badge bg-primary">{{ stage.type }}</span>
+                                </div>
+                                
+                                <p class="card-text text-muted small mb-2">
+                                    <i class="fas fa-building me-1"></i>{{ stage.departement.nom }}
+                                </p>
+                                
+                                <p class="card-text">
+                                    {% set descriptionPreview = stage.description|replace({'\n': ' ', '\r': ' '})|trim %}
+                                    {% set preview = descriptionPreview|slice(0, 200) %}
+                                    {{ preview }}{% if descriptionPreview|length > 200 %}...{% endif %}
+                                </p>
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-info">
+                                        <i class="fas fa-clock me-1"></i>{{ stage.duree }} semaines
+                                    </span>
+                                    {% if stage.encadrant %}
+                                        <small class="text-muted">
+                                            <i class="fas fa-user me-1"></i>{{ stage.encadrant.nom }}
+                                        </small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{{ path('app_student_stage_show', {'id': stage.id}) }}" 
+                                       class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye me-1"></i>Voir détails
+                                    </a>
+                                    <a href="{{ path('app_student_stage_show', {'id': stage.id}) }}" 
+                                       class="btn btn-primary btn-sm">
+                                        <i class="fas fa-paper-plane me-1"></i>Postuler
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h4>Aucun stage trouvé</h4>
+                <p class="text-muted">Aucun stage ne correspond à vos critères de recherche.</p>
+                <a href="{{ path('app_student_stages') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-redo me-2"></i>Réinitialiser les filtres
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

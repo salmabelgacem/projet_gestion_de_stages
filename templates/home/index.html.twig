@@ -1,0 +1,135 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Système de Gestion de Stages{% endblock %}
+
+{% block body %}
+<div class="hero-section bg-primary text-white py-5 mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Système de Gestion de Stages</h1>
+                <p class="lead mb-4">
+                    Plateforme complète pour la gestion des stages, connectant étudiants, départements et administrateurs 
+                    dans un environnement moderne et intuitif.
+                </p>
+                {% if not app.user %}
+                    <div class="d-flex gap-3">
+                        <a href="{{ path('app_register') }}" class="btn btn-light btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>S'inscrire
+                        </a>
+                        <a href="{{ path('app_login') }}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>Se connecter
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center">
+                    <i class="fas fa-graduation-cap display-1 opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row mb-5">
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="text-primary mb-3">
+                        <i class="fas fa-user-graduate fa-3x"></i>
+                    </div>
+                    <h5 class="card-title">Pour les Étudiants</h5>
+                    <p class="card-text">
+                        Consultez les offres de stages disponibles, postulez facilement et suivez 
+                        l'état de vos candidatures en temps réel.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="text-primary mb-3">
+                        <i class="fas fa-building fa-3x"></i>
+                    </div>
+                    <h5 class="card-title">Pour les Départements</h5>
+                    <p class="card-text">
+                        Proposez des stages, gérez les offres et suivez les candidatures 
+                        pour trouver les meilleurs étudiants.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="text-primary mb-3">
+                        <i class="fas fa-cogs fa-3x"></i>
+                    </div>
+                    <h5 class="card-title">Pour les Administrateurs</h5>
+                    <p class="card-text">
+                        Gérez l'ensemble du système, supervisez les activités et 
+                        accédez aux statistiques pour optimiser le processus.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="bg-light rounded p-4">
+                <h3 class="text-center mb-4">Fonctionnalités Principales</h3>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-search text-primary fa-2x me-3"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5>Recherche Avancée</h5>
+                                <p>Filtrez les stages par département, type ou mots-clés</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-chart-line text-primary fa-2x me-3"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5>Tableaux de Bord</h5>
+                                <p>Suivez les statistiques et l'évolution des candidatures</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-file-alt text-primary fa-2x me-3"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5>Gestion des Documents</h5>
+                                <p>Téléchargez et gérez les documents associés aux stages</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-bell text-primary fa-2x me-3"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5>Notifications en Temps Réel</h5>
+                                <p>Soyez informé instantanément des changements de statut</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

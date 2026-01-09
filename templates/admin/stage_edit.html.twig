@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Stage{% endblock %}
+
+{% block body %}
+<h2 class="mb-4"><i class="fas fa-edit me-2"></i>Modifier Stage</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="post">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Titre</label>
+                    <input class="form-control" name="titre" value="{{ stage.titre }}" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Type</label>
+                    <select class="form-select" name="type" required>
+                        <option value="Stage d'été" {% if stage.type == "Stage d'été" %}selected{% endif %}>Stage d'été</option>
+                        <option value="Stage de fin d'études" {% if stage.type == "Stage de fin d'études" %}selected{% endif %}>Stage de fin d'études</option>
+                        <option value="Stage professionnel" {% if stage.type == "Stage professionnel" %}selected{% endif %}>Stage professionnel</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Département</label>
+                <select class="form-select" name="departement" required>
+                    {% for d in departments %}
+                        <option value="{{ d.id }}" {% if stage.departement and stage.departement.id == d.id %}selected{% endif %}>{{ d.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Durée (semaines)</label>
+                    <input type="number" class="form-control" name="duree" min="1" value="{{ stage.duree }}" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea class="form-control" name="description" rows="6" required>{{ stage.description }}</textarea>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a class="btn btn-outline-secondary" href="{{ path('app_admin_stages') }}">Retour</a>
+                <button class="btn btn-primary" type="submit"><i class="fas fa-save me-2"></i>Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

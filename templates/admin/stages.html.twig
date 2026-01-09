@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Stages{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="fas fa-briefcase me-2"></i>Gestion des Stages</h2>
+    <a class="btn btn-primary" href="{{ path('app_admin_stage_new') }}">
+        <i class="fas fa-plus me-2"></i>Nouveau stage
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if stages|length > 0 %}
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>Titre</th>
+                            <th>Département</th>
+                            <th>Type</th>
+                            <th>Durée</th>
+                            <th>Statut</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in stages %}
+                            <tr>
+                                <td>{{ s.titre }}</td>
+                                <td>{{ s.departement.nom }}</td>
+                                <td><span class="badge bg-primary">{{ s.type }}</span></td>
+                                <td>{{ s.duree }} semaines</td>
+                                <td>
+                                    {% if s.statut == 'actif' %}
+                                        <span class="badge bg-success">Actif</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ s.statut }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-primary" href="{{ path('app_admin_stage_edit', {'id': s.id}) }}">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form method="post" action="{{ path('app_admin_stage_delete', {'id': s.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer ce stage ?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ s.id) }}">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center text-muted py-5">
+                <i class="fas fa-inbox fa-3x mb-3"></i>
+                <p class="mb-0">Aucun stage.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

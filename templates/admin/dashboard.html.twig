@@ -1,0 +1,185 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de Bord Administrateur{% endblock %}
+
+{% block body %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="fas fa-tachometer-alt me-2"></i>Tableau de Bord Administrateur</h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">{{ stats.total_stages }}</h4>
+                        <small>Stages</small>
+                    </div>
+                    <i class="fas fa-briefcase fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">{{ stats.taux_acceptation }}%</h4>
+                        <small>Taux d'acceptation</small>
+                    </div>
+                    <i class="fas fa-chart-line fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">{{ stats.demandes_en_attente }}</h4>
+                        <small>Demandes en attente</small>
+                    </div>
+                    <i class="fas fa-clock fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">{{ stats.total_demandes }}</h4>
+                        <small>Total candidatures</small>
+                    </div>
+                    <i class="fas fa-paper-plane fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i>Dernières candidatures</h5>
+                <a class="btn btn-sm btn-outline-primary" href="{{ path('app_admin_demandes') }}">Voir tout</a>
+            </div>
+            <div class="card-body">
+                {% if recent_demandes|length > 0 %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Étudiant</th>
+                                    <th>Stage</th>
+                                    <th>Statut</th>
+                                    <th>Date</th>
+                                    <th>Documents</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for d in recent_demandes %}
+                                    <tr>
+                                        <td>{{ d.etudiant.prenom }} {{ d.etudiant.nom }}</td>
+                                        <td>{{ d.stage.titre }}</td>
+                                        <td>
+                                            {% if d.statut == 'en_attente' %}
+                                                <span class="badge bg-warning">En attente</span>
+                                            {% elseif d.statut == 'acceptée' %}
+                                                <span class="badge bg-success">Acceptée</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Refusée</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ d.dateDemande|date('d/m/Y') }}</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                {% if d.cv %}
+                                                    <a href="{{ path('app_admin_demande_download_cv', {'id': d.id}) }}" 
+                                                       class="btn btn-sm btn-outline-primary" 
+                                                       title="Télécharger le CV">
+                                                        <i class="fas fa-file-pdf"></i>
+                                                    </a>
+                                                {% else %}
+                                                    <button class="btn btn-sm btn-outline-secondary" disabled title="CV non disponible">
+                                                        <i class="fas fa-file-pdf"></i>
+                                                    </button>
+                                                {% endif %}
+                                                
+                                                {% if d.lettreMotivation %}
+                                                    <a href="{{ path('app_admin_demande_download_lettre', {'id': d.id}) }}" 
+                                                       class="btn btn-sm btn-outline-info" 
+                                                       title="Télécharger la lettre">
+                                                        <i class="fas fa-file-alt"></i>
+                                                    </a>
+                                                {% else %}
+                                                    <button class="btn btn-sm btn-outline-secondary" disabled title="Lettre non disponible">
+                                                        <i class="fas fa-file-alt"></i>
+                                                    </button>
+                                                {% endif %}
+                                                
+                                                <a href="{{ path('app_admin_demande_show', {'id': d.id}) }}" 
+                                                   class="btn btn-sm btn-outline-secondary" 
+                                                   title="Voir les détails">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-inbox fa-3x mb-3"></i>
+                        <p class="mb-0">Aucune candidature pour le moment.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Actions rapides</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a class="btn btn-primary" href="{{ path('app_admin_stage_new') }}"><i class="fas fa-plus me-2"></i>Nouveau stage</a>
+                    <a class="btn btn-outline-secondary" href="{{ path('app_admin_department_new') }}"><i class="fas fa-plus me-2"></i>Nouveau département</a>
+                    <a class="btn btn-outline-info" href="{{ path('app_admin_encadrant_new') }}"><i class="fas fa-user-plus me-2"></i>Nouvel encadrant</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Répartition</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Acceptées</span>
+                    <span class="badge bg-success">{{ stats.demandes_acceptees }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Refusées</span>
+                    <span class="badge bg-danger">{{ stats.demandes_refusees }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>En attente</span>
+                    <span class="badge bg-warning">{{ stats.demandes_en_attente }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
